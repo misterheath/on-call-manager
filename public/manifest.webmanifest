@@ -1,0 +1,10 @@
+{
+  "name": "On-Call Manager",
+  "short_name": "On-call",
+  "description": "A shared on-call schedule for technical teams.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#f6f7f4",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

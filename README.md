@@ -1,41 +1,40 @@
 # On-Call Manager
 
-An open-source on-call schedule manager for technical teams.
+An open-source on-call schedule manager for technical teams. The initial MVP is a responsive Next.js web app backed by PostgreSQL, designed to be installed on phones as a Progressive Web App.
 
-## MVP features
+## Current features
 
-- Responsive Next.js web interface
-- PostgreSQL-backed members, rotations, and shifts
-- CSV/Excel-style schedule import and CSV export
-- Installable Progressive Web App shell
-- Docker Compose local development
-- Explicit production transfer integration placeholder
+- View upcoming on-call assignments in a responsive schedule.
+- Add shifts, people, and optional rotations.
+- Import schedules from CSV and export the schedule to CSV for spreadsheet workflows.
+- Record basic change history for created and imported shifts.
+- Installable PWA shell with static offline fallback. Schedule editing and data remain online-only.
+- Docker Compose setup for local development.
 
-## Requirements
+## Requirements and quick start
 
-- Node.js 20+
-- Docker and Docker Compose
-
-## Quick start
+Docker and Docker Compose are required. From the repository root:
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. To stop, run `docker compose down` (use `docker compose down -v` only if you also want to delete local database data).
 
-No authentication is enabled in the MVP. Add authentication before exposing it to an untrusted network.
-
-## Commands
+For running the app directly, use Node.js 20+ and a local PostgreSQL database:
 
 ```bash
+cp .env.example .env
 npm install
 npm run db:generate
 npm run db:migrate
 npm run dev
 ```
 
-## Development model
+## CSV format
 
-CSV import is intentionally the first data-ingestion path. A production website integration should be implemented only by the organization that owns that website and can authorize and audit transfers.
+CSV import requires `start`, `end`, and `person` headers. `rotation` and `notes` are optional. Start/end values should be ISO 8601 timestamps (for example `2026-07-12T09:00:00-04:00`) so the time zone is unambiguous. CSV imports create new shifts; they do not replace or deduplicate existing rows. Review the schedule after importing.
+
+## Important security note
+
+Authentication and authorization are not implemented. This is a local development MVP; do not expose it to the public internet or a shared production network until authentication, access control, secure secrets, backups, and operational review are added. It does not automate or write to any third-party production website. Any such integration requires explicit authorization and a supported interface from that site's owner.

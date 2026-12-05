@@ -1,8 +1,45 @@
-generator client {
-  provider = "prisma-client-js"
+model Person {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  email     String?  @unique
+  shifts    Shift[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+model Rotation {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  timeZone  String   @default("UTC")
+  shifts    Shift[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shift {
+  id         String    @id @default(cuid())
+  startsAt   DateTime
+  endsAt     DateTime
+  personId   String?
+  rotationId String?
+  notes      String?
+  person     Person?   @relation(fields: [personId], references: [id], onDelete: SetNull)
+  rotation   Rotation? @relation(fields: [rotationId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([startsAt, endsAt])
+  @@index([personId])
+  @@index([rotationId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

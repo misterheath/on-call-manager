@@ -15,19 +15,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-
   app:
     build: .
     restart: unless-stopped
     ports:
       - "3000:3000"
-    env_file:
-      - .env
     environment:
       DATABASE_URL: postgresql://oncall:oncall@db:5432/oncall
     depends_on:
       db:
         condition: service_healthy
-
 volumes:
   postgres_data:
