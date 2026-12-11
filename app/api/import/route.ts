@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { badRequest, errorResponse } from "@/lib/http";
+import { badRequest, errorResponse, requireAccess } from "@/lib/http";
 
 function parseCsv(input: string): string[][] {
   const rows: string[][] = [];
@@ -26,6 +26,8 @@ function parseCsv(input: string): string[][] {
 
 export async function POST(request: Request) {
   try {
+    const denied = await requireAccess(request);
+    if (denied) return denied;
     const formData = await request.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) return badRequest("Choose a CSV file to import.");

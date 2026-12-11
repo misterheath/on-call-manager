@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { errorResponse } from "@/lib/http";
+import { errorResponse, requireAccess } from "@/lib/http";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    const denied = await requireAccess();
+    if (denied) return denied;
     const shifts = await prisma.shift.findMany({ include: { person: true, rotation: true }, orderBy: { startsAt: "asc" } });
     const escape = (value: string) => `"${value.replaceAll('"', '""')}"`;
     const rows = [
