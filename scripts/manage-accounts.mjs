@@ -6,9 +6,7 @@ import { hashPassword } from "../lib/password.mjs";
 const prisma = new PrismaClient();
 const [command, value] = process.argv.slice(2);
 const email = value?.trim().toLowerCase();
-const guid = value?.trim().toLowerCase();
 const isEmail = email && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const isGuid = guid && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(guid);
 
 async function passwordPrompt(label) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error("An interactive terminal is required to enter a password.");
@@ -36,14 +34,11 @@ async function main() {
       await prisma.loginAccount.update({ where: { provider_subject: { provider: "local", subject: email } }, data: { passwordHash, sessionVersion: { increment: 1 }, failedAttempts: 0, lockedUntil: null } });
     }
     console.log("Local account saved.");
-  } else if (command === "allow-microsoft" && isGuid) {
-    await prisma.loginAccount.create({ data: { provider: "microsoft", subject: guid } });
-    console.log("Microsoft account authorized.");
-  } else if ((command === "remove-local" && isEmail) || (command === "remove-microsoft" && isGuid)) {
-    await prisma.loginAccount.delete({ where: { provider_subject: { provider: command === "remove-local" ? "local" : "microsoft", subject: command === "remove-local" ? email : guid } } });
+  } else if (command === "remove-local" && isEmail) {
+    await prisma.loginAccount.delete({ where: { provider_subject: { provider: "local", subject: email } } });
     console.log("Account access removed.");
   } else {
-    throw new Error("Usage: npm run accounts -- create-local|reset-local|remove-local EMAIL, or allow-microsoft|remove-microsoft OBJECT_ID");
+    throw new Error("Usage: npm run accounts -- create-local|reset-local|remove-local EMAIL");
   }
 }
 

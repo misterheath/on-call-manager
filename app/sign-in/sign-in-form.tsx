@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 
-export function SignInForm({ microsoftEnabled }: { microsoftEnabled: boolean }) {
+export function SignInForm() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -32,6 +32,5 @@ export function SignInForm({ microsoftEnabled }: { microsoftEnabled: boolean }) 
       <button className="button primary" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button>
     </form>
     {message && <p className="notice error" role="alert">{message}</p>}
-    {microsoftEnabled && <button className="button secondary microsoft-button" onClick={() => signIn("azure-ad", { callbackUrl: "/" })}>Sign in with Microsoft</button>}
   </>;
 }

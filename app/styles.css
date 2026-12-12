@@ -17,4 +17,3 @@ a { color: inherit; text-decoration: none; }
 .sign-in-form { display: grid; gap: 16px; margin-top: 24px; }
 .sign-in-form label { display: grid; gap: 7px; color: #46534b; font-size: 12px; font-weight: 600; }
 .sign-in-form input { padding: 10px 11px; border: 1px solid #dfe4de; border-radius: 6px; font: inherit; }
-.microsoft-button { width: 100%; margin-top: 12px; }

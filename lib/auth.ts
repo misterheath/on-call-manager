@@ -1,15 +1,8 @@
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import AzureADProvider from "next-auth/providers/azure-ad";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password.mjs";
 
-const tenantId = process.env.AZURE_AD_TENANT_ID?.toLowerCase();
-const microsoftConfigured = Boolean(tenantId && process.env.AZURE_AD_CLIENT_ID && process.env.AZURE_AD_CLIENT_SECRET);
-if ((tenantId || process.env.AZURE_AD_CLIENT_ID || process.env.AZURE_AD_CLIENT_SECRET) &&
-    (!microsoftConfigured || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tenantId ?? ""))) {
-  throw new Error("Microsoft sign-in requires a tenant ID (GUID), client ID, and client secret.");
-}
 const dummyHash = "scrypt$00000000000000000000000000000000$" + "00".repeat(64);
 
 export function assertAuthConfig() {
@@ -49,34 +42,14 @@ export const authOptions: NextAuthOptions = {
         return { id: account.id, email: account.subject };
       },
     }),
-    ...(microsoftConfigured ? [AzureADProvider({
-      clientId: process.env.AZURE_AD_CLIENT_ID!,
-      clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
-      tenantId,
-      idToken: true,
-      checks: ["pkce", "state", "nonce"],
-      profile(profile) {
-        if (typeof profile.oid !== "string" || typeof profile.tid !== "string" || profile.tid.toLowerCase() !== tenantId) {
-          throw new Error("Microsoft identity is missing a valid tenant or object ID.");
-        }
-        return { id: profile.oid.toLowerCase(), name: profile.name, email: profile.email };
-      },
-    })] : []),
   ],
   callbacks: {
-    async signIn({ account, user }) {
-      if (account?.provider === "credentials") return true;
-      if (account?.provider !== "azure-ad") return false;
-      return Boolean(await prisma.loginAccount.findUnique({ where: { provider_subject: { provider: "microsoft", subject: user.id } }, select: { id: true } }));
-    },
     async jwt({ token, account, user }) {
       if (account && user) {
         const approved = account.provider === "credentials"
           ? await prisma.loginAccount.findUnique({ where: { id: user.id } })
-          : account.provider === "azure-ad"
-            ? await prisma.loginAccount.findUnique({ where: { provider_subject: { provider: "microsoft", subject: user.id } } })
-            : null;
-        if (!approved) throw new Error("Account is no longer authorized.");
+          : null;
+        if (!approved || approved.provider !== "local") throw new Error("Account is no longer authorized.");
         token.accountId = approved.id;
         token.sessionVersion = approved.sessionVersion;
       }
@@ -95,7 +68,7 @@ export async function authorizedAccount() {
   const session = await getServerSession(authOptions);
   if (!session?.accountId) return null;
   const account = await prisma.loginAccount.findUnique({ where: { id: session.accountId } });
-  return account && account.sessionVersion === session.sessionVersion ? account : null;
+  return account && account.provider === "local" && account.sessionVersion === session.sessionVersion ? account : null;
 }
 
 export function trustedOrigin(request: Request) {
