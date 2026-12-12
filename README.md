@@ -1,5 +1,10 @@
 # On-Call Manager
 
+> [!WARNING]
+> **Local development only — do not deploy or expose this app to a public or shared network.** As of December 12, 2026, `npm audit --omit=dev` reports a critical Next.js dependency vulnerability and a high-severity PostCSS vulnerability. Applicability depends on how the app is used; these findings have not been fully assessed or fixed. Avoid using real schedule data until the dependencies and deployment security have been reviewed.
+>
+> Run `npm audit --omit=dev` for current details. The suggested fix requires a breaking Next.js upgrade and must be tested before deployment.
+
 An open-source on-call schedule manager for technical teams. The initial MVP is a responsive Next.js web app backed by PostgreSQL, designed to be installed on phones as a Progressive Web App.
 
 ## Current features
